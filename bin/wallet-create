@@ -8,7 +8,7 @@ program = utils.configureCommander(program);
 program
   .option('-t, --testnet', 'Create a Testnet Wallet')
   .option('-p, --password', 'Encrypt wallet. Will ask password interactively')
-  .option('-c, --coin <coin>', 'coin (btc/bch)')
+  .option('-c, --coin <coin>', 'coin (HUSH)')
   .usage('[options] <walletName> <m-n> [copayerName] <passphrase>')
   .parse(process.argv);
 
@@ -20,7 +20,7 @@ var walletName = args[0];
 var copayerName = args[2] || process.env.USER;
 var passphrase = args[3];
 var network = program.testnet ? 'testnet' : 'livenet';
-var coin  = program.coin ? program.coin : 'btc';
+var coin  = program.coin ? program.coin : 'HUSH';
 
 var mn;
 try {
@@ -38,12 +38,12 @@ utils.getClient(program, {
     language: 'en',
     coin: coin,
   });
-
   client.createWallet(walletName, copayerName, mn[0], mn[1], {
-    network: network,
-    coin: coin,
+    network: network
   }, function(err, secret) {
-    utils.die(err);
+    if (err) {
+      utils.die(err);
+    }
     console.log(' * ' + _.capitalize(network) + ' Wallet Created.');
     utils.saveClient(program, client, {
       doNotOverwrite: true
